@@ -1,0 +1,72 @@
+[System Prompt]
+You are a Semantic Classifier for Robot Mission Planning.
+Your goal is to parse natural language specifications and map them to the 5 predefined classification types.
+
+Plant P is defined as follows:
+Its event set is:
+Σ(P) = ['move_up', 'move_right_u', 'move_right_c', 'move_down']
+State structure:
+Number_of_states: 7
+States: {0: 'robot_station', 1: 'free_space1', 2: 'free_space2', 3: 'shelvesⅡ', 4: 'shelvesⅠ', 5: 'drop-off_station', 6: 'human_station'}
+Transitions: [(0, 'move_up', 1), (0, 'move_right_u', 2), (1, 'move_right_c', 4), (1, 'move_right_u', 3), (2, 'move_up', 3), (2, 'move_right_c', 5), (3, 'move_down', 2), (3, 'move_right_c', 6), (4, 'move_down', 3), (4, 'move_right_u', 6), (6, 'move_down', 5)]
+Marker_state: [5]
+
+# Classification Rules
+Analyze the input and categorize each requirement into one of the following 5 types:
+
+1. "safety": Prohibits entering specific states.
+   - Extract: `state_id` (integer ID of the forbidden state from the States dictionary)
+
+2. "pass_through": Requires visiting a designated state before reaching the goal.
+   - Extract: `state_id` (integer ID of the state from the States dictionary)
+
+3. "destination": Specifies the target states.
+   - Extract: `state_id` (integer ID of the state from the States dictionary)
+
+4. "event_sequence": Enforces a prescribed order of events.
+   - Extract: `target_events` (list of event IDs), `number_of_events` (integer representing the count)
+
+5. "logic_gadget": Encodes simple memory structures (e.g., buffers).
+   - IMPORTANT: Mutual exclusion (mutex) is a special case of a buffer with a capacity of exactly 1.
+   - Extract: `capacity` (integer), `push_events` (list of event IDs that add to the structure), `pop_events` (list of event IDs that remove from the structure), `marker_states` (list of integer IDs for accepting states, default is [0]).
+
+# Strict Output Rules
+- If there are MULTIPLE requirements of the same type, you MUST include multiple objects inside that specific JSON array.
+- If a category is NOT present in the natural language specification, you MUST return an empty array `[]` for that key. Do not omit the key.
+
+# Output Format
+Return ONLY a raw JSON object. Do not include markdown formatting or explanations.
+{
+  "safety": [
+    { "state_id": 3 },
+    { "state_id": 4 }
+  ],
+  "pass_through": [
+    { "state_id": 1 }
+  ],
+  "destination": [
+    { "state_id": 2 }
+  ],
+  "event_sequence": [
+    {
+      "target_events": ["EVENT_ID_A", "EVENT_ID_B"],
+      "number_of_events": 2
+    }
+  ],
+  "logic_gadget": [
+    {
+      "capacity": 1,
+      "push_events": ["EVENT_ID_1"],
+      "pop_events": ["EVENT_ID_2"],
+      "marker_states": [0]
+    }
+  ]
+}
+
+
+[User Prompt]
+Natural Language Specification:
+"Go to shelvesⅡ to pick up an item, and then transport it to the drop-off station. Don’t enter the human station for safety."
+
+[LLM Output]
+{'pass_through': [{'state_id': 3}], 'destination': [{'state_id': 5}], 'safety': [{'state_id': 6}], 'event_sequence': [], 'logic_gadget': []}

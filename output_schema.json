@@ -1,0 +1,26 @@
+{
+  "safety": [
+    { "state_id": 3 },
+    { "state_id": 4 }
+  ],
+  "pass_through": [
+    { "state_id": 1 }
+  ],
+  "destination": [
+    { "state_id": 2 }
+  ],
+  "event_sequence": [
+    {
+      "target_events": ["EVENT_ID_A", "EVENT_ID_B"],
+      "number_of_events": 2
+    }
+  ],
+  "logic_gadget": [
+    {
+      "capacity": 1,
+      "push_events": ["EVENT_ID_1"],
+      "pop_events": ["EVENT_ID_2"],
+      "marker_states": [0]
+    }
+  ]
+}
